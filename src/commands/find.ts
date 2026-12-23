@@ -278,7 +278,7 @@ export async function runFind(
 
   if (errors.length > 0) {
     for (const error of errors) console.error(formatError(error));
-    console.error('Usage: npx skills find <query> [--owner <owner>]');
+    console.error('Usage: npx skills-cn find <query> [--owner <owner>]');
     process.exitCode = 1;
     return;
   }
@@ -302,7 +302,7 @@ export async function runFind(
     }
 
     const searchApiBase = getSearchApiBase();
-    console.log(`${DIM}Install with${RESET} npx skills add <source>\n`);
+    console.log(`${DIM}Install with${RESET} npx skills-cn add <source>\n`);
     for (const [index, skill] of results.entries()) {
       if (index === exactCount) {
         const heading =
@@ -323,10 +323,10 @@ export async function runFind(
   if (!process.stdin.isTTY || (await isRunningInAgent())) {
     console.log(
       `${DIM}Tip: if running in a coding agent, follow these steps:${RESET}
-${DIM}  1) npx skills find [query] [--owner <owner>]${RESET}
-${DIM}  2) npx skills add <owner/repo@skill>${RESET}
+${DIM}  1) npx skills-cn find [query] [--owner <owner>]${RESET}
+${DIM}  2) npx skills-cn add <owner/repo@skill>${RESET}
 
-${DIM}Usage: npx skills find <query> [--owner <owner>]${RESET}`
+${DIM}Usage: npx skills-cn find <query> [--owner <owner>]${RESET}`
     );
     return;
   }

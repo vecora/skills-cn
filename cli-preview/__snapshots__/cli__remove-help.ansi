@@ -1,5 +1,5 @@
 
-[1mUsage:[0m skills remove [skills...] [options]
+[1mUsage:[0m skills-cn remove [skills...] [options]
 
 [1mDescription:[0m
   Remove installed skills from agents. If no skill names are provided,

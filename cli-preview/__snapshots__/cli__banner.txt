@@ -22,6 +22,6 @@ The open agent skills ecosystem
   skills sync                   Sync skills from node_modules
   skills config                 View and edit YAML configuration
 
-try: npx skills add vercel-labs/agent-skills
+try: npx skills-cn add vercel-labs/agent-skills
 
 Discover more skills at https://skills.sh/

@@ -82,7 +82,7 @@ function showBanner(): void {
     }
   }
   console.log();
-  console.log(`${DIM}try:${RESET} npx skills add vercel-labs/agent-skills`);
+  console.log(`${DIM}try:${RESET} npx skills-cn add vercel-labs/agent-skills`);
   console.log();
   console.log(`Discover more skills at ${TEXT}https://skills.sh/${RESET}`);
   console.log();
@@ -90,34 +90,34 @@ function showBanner(): void {
 
 function showHelp(): void {
   const examples: Array<[command: string, description?: string]> = [
-    ['skills add vercel-labs/agent-skills'],
-    ['skills use vercel-labs/agent-skills@vercel-optimize | claude'],
-    ['skills use vercel-labs/agent-skills --skill vercel-optimize --agent claude-code'],
-    ['skills add vercel-labs/agent-skills -g'],
-    ['skills add vercel-labs/agent-skills --agent claude-code cursor'],
-    ['skills add vercel-labs/agent-skills --skill pr-review commit'],
-    ['skills add vercel-labs/agent-skills --json -y', 'JSON output'],
-    ['skills remove', 'interactive remove'],
-    ['skills remove web-design', 'remove by name'],
-    ['skills rm --global frontend-design'],
-    ['skills list', 'list project skills'],
-    ['skills ls -g', 'list global skills'],
-    ['skills ls -a claude-code', 'filter by agent'],
-    ['skills ls --json', 'JSON output'],
-    ['skills find', 'interactive search'],
-    ['skills find typescript', 'search by keyword'],
-    ['skills find react --owner vercel', 'search within an owner'],
-    ['skills update'],
-    ['skills update my-skill', 'update a single skill'],
-    ['skills update -g', 'update global skills only'],
-    ['skills migrate --dry-run', 'preview legacy skill migration'],
-    ['skills migrate -g -y', 'migrate global legacy skills'],
-    ['skills install', 'restore from skills-lock.json'],
-    ['skills init my-skill'],
-    ['skills sync', 'sync from node_modules'],
-    ['skills sync -y', 'sync without prompts'],
-    ['skills config', 'show effective configuration'],
-    ['skills config set -g scope global', 'set global default scope'],
+    ['skills-cn add vercel-labs/agent-skills'],
+    ['skills-cn use vercel-labs/agent-skills@vercel-optimize | claude'],
+    ['skills-cn use vercel-labs/agent-skills --skill vercel-optimize --agent claude-code'],
+    ['skills-cn add vercel-labs/agent-skills -g'],
+    ['skills-cn add vercel-labs/agent-skills --agent claude-code cursor'],
+    ['skills-cn add vercel-labs/agent-skills --skill pr-review commit'],
+    ['skills-cn add vercel-labs/agent-skills --json -y', 'JSON output'],
+    ['skills-cn remove', 'interactive remove'],
+    ['skills-cn remove web-design', 'remove by name'],
+    ['skills-cn rm --global frontend-design'],
+    ['skills-cn list', 'list project skills'],
+    ['skills-cn ls -g', 'list global skills'],
+    ['skills-cn ls -a claude-code', 'filter by agent'],
+    ['skills-cn ls --json', 'JSON output'],
+    ['skills-cn find', 'interactive search'],
+    ['skills-cn find typescript', 'search by keyword'],
+    ['skills-cn find react --owner vercel', 'search within an owner'],
+    ['skills-cn update'],
+    ['skills-cn update my-skill', 'update a single skill'],
+    ['skills-cn update -g', 'update global skills only'],
+    ['skills-cn migrate --dry-run', 'preview legacy skill migration'],
+    ['skills-cn migrate -g -y', 'migrate global legacy skills'],
+    ['skills-cn install', 'restore from skills-lock.json'],
+    ['skills-cn init my-skill'],
+    ['skills-cn sync', 'sync from node_modules'],
+    ['skills-cn sync -y', 'sync without prompts'],
+    ['skills-cn config', 'show effective configuration'],
+    ['skills-cn config set -g scope global', 'set global default scope'],
   ];
   const exampleWidth = Math.max(
     ...examples.filter(([, description]) => description).map(([command]) => command.length)
@@ -131,7 +131,7 @@ function showHelp(): void {
     })
     .join('\n');
   console.log(`
-${BOLD}Usage:${RESET} skills <command> [options]
+${BOLD}Usage:${RESET} skills-cn <command> [options]
 
 ${BOLD}Manage Skills:${RESET}
   add <package>           Add a skill package (alias: a)
@@ -258,7 +258,7 @@ Discover more skills at ${TEXT}https://skills.sh/${RESET}
 
 function showRemoveHelp(): void {
   console.log(`
-${BOLD}Usage:${RESET} skills remove [skills...] [options]
+${BOLD}Usage:${RESET} skills-cn remove [skills...] [options]
 
 ${BOLD}Description:${RESET}
   Remove installed skills from agents. If no skill names are provided,

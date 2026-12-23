@@ -103,7 +103,7 @@ function unsupportedAgent(agent: AgentType): Diagnostic {
 }
 
 function getUseHelp(): string {
-  return `Usage: skills use <source>[@<skill>] [options]
+  return `Usage: skills-cn use <source>[@<skill>] [options]
 
 Generate a prompt for using one skill without installing it.
 

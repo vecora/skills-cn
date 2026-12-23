@@ -21,7 +21,7 @@ import { parseCliArgs, throwFirstError } from './args.ts';
 
 function showConfigHelp(): void {
   console.log(`
-${BOLD}Usage:${RESET} skills config [subcommand] [options]
+${BOLD}Usage:${RESET} skills-cn config [subcommand] [options]
 
 ${BOLD}Description:${RESET}
   View, edit, and validate skills CLI YAML configuration.

@@ -791,7 +791,7 @@ describe('sync command', () => {
 
       const result = sync();
 
-      expect(result.stdout).toContain('installed with `skills add`');
+      expect(result.stdout).toContain('installed with `skills-cn add`');
       expect(existsSync(join(canonical('remote-a'), 'mine.md'))).toBe(true);
     });
 

@@ -69,8 +69,8 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_REMOVE_ALL_WITH_NAMES: {
       why: 'Cannot combine --all with specific skill names.',
       fix: (p: { example: string }) =>
-        'Use `skills remove --all` to remove every skill, or omit --all to remove only the named skills.' +
-        `\n   Example: skills remove ${p.example} -y`,
+        'Use `skills-cn remove --all` to remove every skill, or omit --all to remove only the named skills.' +
+        `\n   Example: skills-cn remove ${p.example} -y`,
     },
     SKILLS_PROMPT_REQUIRES_TTY: {
       why:
@@ -91,7 +91,7 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_REMOVE_GLOBALLY_TRACKED: {
       why: (p: { skills: string[] }) => `Tracked in the global lock: ${p.skills.join(', ')}`,
       fix: (p: { skills: string[] }) =>
-        `Remove globally with: skills remove ${p.skills.join(' ')} -g`,
+        `Remove globally with: skills-cn remove ${p.skills.join(' ')} -g`,
     },
     SKILLS_REMOVE_UNTRACKED_SKIPPED: {
       why: (p: { skills: string[] }) =>
@@ -156,7 +156,7 @@ const baseDiagnostics = defineDiagnostics({
       why: (p: { scopePath: string; rootUrl: string }) =>
         `No skills found for the scoped path '${p.scopePath}' on ${p.rootUrl}. ` +
         `Not falling back to the root skills index because that would install every skill the host publishes. ` +
-        `Check the URL, or run 'skills add ${p.rootUrl}' to install from the root index.`,
+        `Check the URL, or run 'skills-cn add ${p.rootUrl}' to install from the root index.`,
     },
     SKILLS_WELLKNOWN_DIGEST_MISMATCH: {
       why: (p: { skill: string; expected: string; actual: string }) =>
@@ -176,7 +176,7 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_WELLKNOWN_INDEX_TOO_LARGE: {
       why: (p: { url: string; maxSize: string }) =>
         `Well-known skills index at ${p.url} is larger than the ${p.maxSize} limit.`,
-      fix: 'Set wellKnown.maxIndexSize to a larger value (for example `skills config set wellKnown.maxIndexSize 8MiB`).',
+      fix: 'Set wellKnown.maxIndexSize to a larger value (for example `skills-cn config set wellKnown.maxIndexSize 8MiB`).',
     },
     SKILLS_WELLKNOWN_INDEX_NOT_FOUND: {
       why: 'No skills found at this URL. Make sure the server has a /.well-known/agent-skills/index.json or /.well-known/skills/index.json file.',
@@ -205,7 +205,7 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_DOWNLOAD_NOT_LOCKED: {
       why: (p: { url: string; skills: string[] }) =>
         `Not recording ${p.skills.join(', ')} in the lock file: ${p.url} has a query string or credentials, which may be secret`,
-      fix: 'To let `skills update` fetch it again, serve it from a URL without them.',
+      fix: 'To let `skills-cn update` fetch it again, serve it from a URL without them.',
     },
 
     // Internal sentinel: callers treat unreadable archives as non-archives.
@@ -312,7 +312,7 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_SUBMODULE_OTHER_HOST: {
       why: (p: { url: string }) =>
         `Skipping Git submodule on a different host than the repository: ${p.url}`,
-      fix: 'Run `skills config set -g git.submodules all` if you trust this repository',
+      fix: 'Run `skills-cn config set -g git.submodules all` if you trust this repository',
       data: (p: { url: string }) => ({ url: p.url }),
     },
     SKILLS_SKILL_MD_NOT_COPYABLE: {
@@ -410,17 +410,17 @@ const baseDiagnostics = defineDiagnostics({
     SKILLS_USE_AGENT_UNSUPPORTED: {
       why: (p: { agent: string }) => `Running ${p.agent} is not supported yet.`,
       fix: (p: { supported: string[] }) =>
-        `Supported agents for skills use --agent: ${p.supported.join(', ')}`,
+        `Supported agents for skills-cn use --agent: ${p.supported.join(', ')}`,
     },
     SKILLS_USE_AGENT_COMMAND_NOT_FOUND: {
       why: (p: { agent: string; command: string }) =>
         `Could not launch ${p.agent}: command not found: ${p.command}`,
     },
     SKILLS_USE_AGENT_WILDCARD: {
-      why: "skills use --agent does not support '*'; specify exactly one agent.",
+      why: "skills-cn use --agent does not support '*'; specify exactly one agent.",
     },
     SKILLS_USE_MULTIPLE_AGENTS: {
-      why: 'skills use --agent accepts exactly one agent.',
+      why: 'skills-cn use --agent accepts exactly one agent.',
     },
     SKILLS_USE_NO_MATCHING_SKILL: {
       why: (p: { selector: string }) => `No matching skill found for: ${p.selector}`,
@@ -487,7 +487,7 @@ export const gitCloneDiagnostics = defineDiagnostics({
       why: (p: { seconds: number }) =>
         `Clone timed out after ${p.seconds}s. Common causes:\n` +
         `  - Large repository: raise the timeout with SKILLS_CLONE_TIMEOUT_MS=600000 (10m)\n` +
-        `  - Slow network: retry, or clone manually and pass the local path to 'skills add'\n` +
+        `  - Slow network: retry, or clone manually and pass the local path to 'skills-cn add'\n` +
         `  - Private repo without credentials: ensure auth is configured\n` +
         `      - For SSH: ssh-add -l (to check loaded keys)\n` +
         `      - For HTTPS: gh auth status (if using GitHub CLI)`,
@@ -498,7 +498,7 @@ export const gitCloneDiagnostics = defineDiagnostics({
         `  - Check the repository URL. The repository may have been renamed or deleted.\n` +
         `  - For private repos, ensure you have access\n` +
         (p.sshUrl
-          ? `  - Retry with SSH: npx skills add ${p.sshUrl}\n` +
+          ? `  - Retry with SSH: npx skills-cn add ${p.sshUrl}\n` +
             `  - Check access with: gh auth status -h ${p.host} or ssh -T git@${p.host}`
           : `  - For SSH: Check your keys with 'ssh -T git@github.com'\n` +
             `  - For HTTPS: Run 'gh auth login' or configure git credentials`),
@@ -508,7 +508,7 @@ export const gitCloneDiagnostics = defineDiagnostics({
         `GitHub blocked HTTPS access to ${p.url} because the organization enforces SAML SSO.\n` +
         `  skills tried your existing git credentials and available fallbacks, but none succeeded.\n` +
         `  - Re-authorize your GitHub credentials/app for that org's SSO policy\n` +
-        `  - Or rerun with SSH: npx skills add ${p.sshUrl}\n` +
+        `  - Or rerun with SSH: npx skills-cn add ${p.sshUrl}\n` +
         `  - Verify access with: gh auth status -h ${p.host} or ssh -T git@${p.host}`,
     },
     SKILLS_GIT_CLONE_FAILED: {
@@ -554,7 +554,7 @@ export const configDiagnostics = defineDiagnostics({
           p.line !== undefined ? `:${p.line}${p.col !== undefined ? `:${p.col}` : ''}` : '';
         return `Invalid YAML in ${p.path}${loc}: ${p.detail}`;
       },
-      fix: 'Fix the YAML syntax error or run `skills config validate` to inspect the file.',
+      fix: 'Fix the YAML syntax error or run `skills-cn config validate` to inspect the file.',
     },
     SKILLS_CONFIG_UNKNOWN_KEY: {
       why: (p: { path: string; key: string; valid?: string[] }) =>
@@ -569,7 +569,7 @@ export const configDiagnostics = defineDiagnostics({
       why: (p: { path: string; key: string }) =>
         `Config key "${p.key}" in ${p.path} is global-only and was ignored`,
       fix: (p: { path: string; key: string }) =>
-        `Set it in your global config instead: skills config set -g ${p.key} <value>`,
+        `Set it in your global config instead: skills-cn config set -g ${p.key} <value>`,
     },
     SKILLS_CONFIG_INVALID_VALUE: {
       why: (p: { path: string; key: string; expected: string }) =>
@@ -592,7 +592,8 @@ export const configDiagnostics = defineDiagnostics({
     },
     SKILLS_CONFIG_KEY_GLOBAL_ONLY: {
       why: (p: { key: string }) => `"${p.key}" can only be set in global config`,
-      fix: (p: { key: string }) => `Run with --global (-g): skills config set -g ${p.key} <value>`,
+      fix: (p: { key: string }) =>
+        `Run with --global (-g): skills-cn config set -g ${p.key} <value>`,
     },
     SKILLS_CONFIG_UNKNOWN_SET_KEY: {
       why: (p: { key: string; valid: string[] }) => `Unknown config key: ${p.key}`,
@@ -604,7 +605,7 @@ export const configDiagnostics = defineDiagnostics({
     },
     SKILLS_CONFIG_FILE_EXISTS: {
       why: (p: { path: string }) => `Config file already exists: ${p.path}`,
-      fix: 'Edit it with `skills config edit` or pass `--force` to overwrite.',
+      fix: 'Edit it with `skills-cn config edit` or pass `--force` to overwrite.',
     },
     SKILLS_CONFIG_LOCK_BUSY: {
       why: (p: { path: string }) =>

@@ -1,5 +1,5 @@
 
-Usage: skills remove [skills...] [options]
+Usage: skills-cn remove [skills...] [options]
 
 Description:
   Remove installed skills from agents. If no skill names are provided,

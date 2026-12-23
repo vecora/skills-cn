@@ -25,7 +25,7 @@ describe('skills CLI', () => {
       it(label, () => {
         const result = runCli([command, '--help']);
         expect(result.exitCode).toBe(0);
-        expect(result.stdout).toContain('Usage: skills <command> [options]');
+        expect(result.stdout).toContain('Usage: skills-cn <command> [options]');
       });
     }
   });
