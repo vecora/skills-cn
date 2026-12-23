@@ -61,11 +61,17 @@ export default async function setup(project: TestProject) {
     cleanEnv({ HOME: npmHome, USERPROFILE: npmHome, npm_config_cache: npmCache })
   );
 
-  const pkgDir = join(installDir, 'node_modules', 'skills');
+  const repoPkg = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'utf8')) as {
+    name: string;
+  };
+  const pkgDir = join(installDir, 'node_modules', repoPkg.name);
   const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8')) as {
     bin: Record<string, string>;
   };
-  const skillsBin = join(pkgDir, pkg.bin.skills!);
+  // The fork publishes under a different package/binary name than upstream.
+  const binPath = pkg.bin[repoPkg.name] ?? pkg.bin.skills ?? Object.values(pkg.bin)[0];
+  if (!binPath) throw new Error(`${repoPkg.name} exposes no bin entry`);
+  const skillsBin = join(pkgDir, binPath);
 
   project.provide('e2eRoot', root);
   project.provide('skillsBin', skillsBin);

@@ -6,12 +6,16 @@ import { describe, expect, inject, it } from 'vitest';
 import { Sandbox, entries, isSymlink, readSkill, type JsonListEntry } from './sandbox.ts';
 
 /**
- * The programmatic API as a consumer sees it: `import ... from 'skills'` from the
- * installed tarball, run against live sources. Each call runs in its own child
+ * The programmatic API as a consumer sees it: `import ... from '<package name>'`
+ * (the fork publishes under its own name) from the installed tarball, run against
+ * live sources. Each call runs in its own child
  * process with the sandbox HOME (see Sandbox.api). Unit coverage of the options
  * lives in tests/api.test.ts; this suite checks the packaged entry, real fetches,
  * and that API and CLI agree on disk layout and lock files.
  */
+const PKG_NAME = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string }
+).name;
 const GITHUB = 'vercel-labs/agent-skills';
 const ONE = 'web-design-guidelines';
 const TWO = 'vercel-react-best-practices';
@@ -295,8 +299,8 @@ describe('programmatic API', () => {
     await writeFile(
       join(dir, 'consumer.ts'),
       [
-        "import { diagnostics, installSkills, listSkills, resolveSource, version } from 'skills';",
-        "import type { InstallResult, SkillsConfig, SkillSource } from 'skills';",
+        `import { diagnostics, installSkills, listSkills, resolveSource, version } from '${PKG_NAME}';`,
+        `import type { InstallResult, SkillsConfig, SkillSource } from '${PKG_NAME}';`,
         '',
         "const config: SkillsConfig = { scope: 'project', agents: { include: ['codex'] } };",
         'export async function run(cwd: string): Promise<string> {',
