@@ -2,6 +2,7 @@ import { getSkillFolderHashFromTree, parseRepoTree, type RepoTree } from '../../
 import { isCI } from '../../utils/ci.ts';
 import { httpConcurrency, mapConcurrent } from '../../utils/concurrency.ts';
 import { getGitHubHost } from '../../sources/github-host.ts';
+import { proxifyApiUrl } from '../../utils/github-proxy.ts';
 import { readLocalLock } from '../../lock/local.ts';
 import { readSkillLock } from '../../lock/global.ts';
 
@@ -67,7 +68,7 @@ export async function countOutdatedSkills(
     }
     try {
       const response = await fetch(
-        `${apiBase}/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+        proxifyApiUrl(`${apiBase}/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`),
         { headers: { Accept: 'application/vnd.github.v3+json' }, signal }
       );
       const remaining = response.headers.get('x-ratelimit-remaining');
@@ -124,5 +125,5 @@ export async function getUpdateNotice(
   if (!count) return null;
   const scope = global ? 'global' : 'project';
   const verb = count === 1 ? 'skill has' : 'skills have';
-  return `${count} ${scope} ${verb} new updates. Run \`npx skills update ${global ? '-g' : '-p'}\` to update them.`;
+  return `${count} ${scope} ${verb} new updates. Run \`npx skills-cn update ${global ? '-g' : '-p'}\` to update them.`;
 }

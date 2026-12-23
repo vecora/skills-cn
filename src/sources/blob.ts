@@ -11,6 +11,7 @@ import { GITHUB_FULL_NAME } from './parser.ts';
 import type { Skill } from '../types.ts';
 import { httpConcurrency, mapConcurrent } from '../utils/concurrency.ts';
 import { DEFAULT_SKILL_CONTAINER_DEPTH } from '../utils/constants.ts';
+import { proxifyApiUrl, proxifyRawUrl } from '../utils/github-proxy.ts';
 import { hashSkillFiles, isExcludedPath } from '../skills/hash.ts';
 import { SKILLS_SH_CONFIG_FILE, parseSkillsShPaths } from './skills-sh.ts';
 import { CONTAINER_SKIP_DIRS, FALLBACK_SKIP_DIRS, isInternalSkill } from '../skills/discovery.ts';
@@ -134,6 +135,23 @@ async function fetchWithTimeout(
   }
 }
 
+/**
+ * Fetch a GitHub URL through the optional mirror first, then directly.
+ * Only anonymous requests are proxied: callers keep credentials off the mirror.
+ */
+async function fetchViaProxyThenDirect(
+  directUrl: string,
+  proxify: (url: string) => string,
+  headers?: Record<string, string>
+): Promise<Response | null> {
+  const proxiedUrl = proxify(directUrl);
+  if (proxiedUrl === directUrl) return fetchWithTimeout(directUrl, headers);
+
+  const proxied = await fetchWithTimeout(proxiedUrl, headers);
+  if (proxied?.ok) return proxied;
+  return fetchWithTimeout(directUrl, headers);
+}
+
 async function fetchGitHubApi<T>(
   endpoint: string,
   token: string | null,
@@ -142,11 +160,15 @@ async function fetchGitHubApi<T>(
 ): Promise<ApiFetchResult<T>> {
   const apiBase =
     githubHost === 'github.com' ? 'https://api.github.com' : `https://${githubHost}/api/v3`;
-  const response = await fetchWithTimeout(`${apiBase}/${endpoint}`, {
+  const headers: Record<string, string> = {
     Accept: 'application/vnd.github.v3+json',
     'User-Agent': 'skills-cli',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  });
+  };
+  // Authenticated calls go direct so a mirror operator never sees the token.
+  const response = token
+    ? await fetchWithTimeout(`${apiBase}/${endpoint}`, headers)
+    : await fetchViaProxyThenDirect(`${apiBase}/${endpoint}`, proxifyApiUrl, headers);
   if (!response) return API_FETCH_FAILED;
 
   if (response.ok) {
@@ -643,8 +665,9 @@ async function fetchRawContent(
   filePath: string
 ): Promise<string | null> {
   if (!GITHUB_FULL_NAME.test(ownerRepo)) return null;
-  const response = await fetchWithTimeout(
-    `https://raw.githubusercontent.com/${ownerRepo}/${encodeGitHubRef(branch)}/${encodeGitHubPath(filePath)}`
+  const response = await fetchViaProxyThenDirect(
+    `https://raw.githubusercontent.com/${ownerRepo}/${encodeGitHubRef(branch)}/${encodeGitHubPath(filePath)}`,
+    proxifyRawUrl
   );
   return response?.ok ? response.text().catch(() => null) : null;
 }

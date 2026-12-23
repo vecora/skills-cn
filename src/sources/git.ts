@@ -8,6 +8,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { diagnostics, warn } from '../diagnostics.ts';
 import { sanitizeMetadata } from '../skills/sanitize.ts';
+import { cloneUrlAttempts } from '../utils/github-proxy.ts';
 import { getGitHubHost, isGitHubHost } from './github-host.ts';
 import { markClone, unmarkClone } from './clone-marker.ts';
 import { gitEnvForOtherRepo, NO_REPO_EXECUTABLES, parseGitConfigParameters } from './git-env.ts';
@@ -823,7 +824,20 @@ export async function cloneRepo(
   ref?: string,
   options?: { subpath?: string; submodules?: SubmodulesPolicy }
 ): Promise<string> {
-  const tempDir = await cloneIntoTempDir(url, ref, options);
+  // Anonymous GitHub HTTPS clones are routed through the configured mirror first.
+  // The direct clone is retried below, so a dead mirror only costs one attempt.
+  const attempts = cloneUrlAttempts(url, !!resolveTokenAuth(url));
+  if (attempts.length > 1) {
+    try {
+      const tempDir = await cloneIntoTempDir(url, ref, options, true);
+      await markClone(tempDir);
+      return tempDir;
+    } catch {
+      // Mirror unreachable or mirror-side error: fall back to a direct clone.
+    }
+  }
+
+  const tempDir = await cloneIntoTempDir(url, ref, options, false);
   await markClone(tempDir);
   return tempDir;
 }
@@ -831,7 +845,8 @@ export async function cloneRepo(
 async function cloneIntoTempDir(
   url: string,
   ref?: string,
-  options?: { subpath?: string; submodules?: SubmodulesPolicy }
+  options?: { subpath?: string; submodules?: SubmodulesPolicy },
+  useProxy = false
 ): Promise<string> {
   if (/^ext::/i.test(url)) {
     throw diagnostics.SKILLS_UNSUPPORTED_GIT_TRANSPORT({ transport: 'ext' });
@@ -842,8 +857,13 @@ async function cloneIntoTempDir(
 
   const tempDir = await mkdtemp(join(tmpdir(), 'skills-'));
   const tokenAuth = resolveTokenAuth(url);
+  // Credentials never travel through a mirror, so authenticated clones stay direct.
+  const cloneUrl = useProxy ? (cloneUrlAttempts(url, !!tokenAuth)[0] ?? url) : url;
   const sparseSubpath = normalizeSparseSubpath(options?.subpath);
-  if (sparseSubpath && (await trySparseClone(url, tempDir, sparseSubpath, ref, tokenAuth?.env))) {
+  if (
+    sparseSubpath &&
+    (await trySparseClone(cloneUrl, tempDir, sparseSubpath, ref, tokenAuth?.env))
+  ) {
     recordCloneContext(tempDir, url, options?.submodules, tokenAuth?.env);
     return tempDir;
   }
@@ -856,7 +876,7 @@ async function cloneIntoTempDir(
     await createGitClient({
       ...tokenAuth?.env,
       GIT_ALLOW_PROTOCOL: TOP_LEVEL_GIT_PROTOCOLS,
-    }).clone(url, tempDir, cloneOptions);
+    }).clone(cloneUrl, tempDir, cloneOptions);
     recordCloneContext(tempDir, url, options?.submodules, tokenAuth?.env);
     return tempDir;
   } catch (cloneError) {
@@ -868,7 +888,7 @@ async function cloneIntoTempDir(
     if (refCanBeSha && isMissingRefError(errorMessage)) {
       try {
         await resetTempDir(tempDir);
-        await cloneAtSha(url, ref!, tempDir, tokenAuth?.env);
+        await cloneAtSha(cloneUrl, ref!, tempDir, tokenAuth?.env);
         recordCloneContext(tempDir, url, options?.submodules, tokenAuth?.env);
         return tempDir;
       } catch (shaError) {

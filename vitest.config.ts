@@ -8,6 +8,10 @@ const isWindows = process.platform === 'win32';
 
 export default defineConfig({
   test: {
+    // The CLI routes anonymous GitHub traffic through a mirror by default.
+    // Tests assert real upstream URLs, so keep the mirror out of the suite;
+    // `src/utils/github-proxy.test.ts` toggles the env itself.
+    env: { SKILLS_NO_PROXY: '1' },
     testTimeout: isWindows ? 30_000 : 15_000,
     hookTimeout: isWindows ? 60_000 : 10_000,
     globalSetup: ['./vitest.global-setup.ts'],
