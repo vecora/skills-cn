@@ -1,6 +1,6 @@
 import './env.ts';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -398,7 +398,7 @@ export interface IsolatedWorkspace {
 export async function withIsolatedWorkspace<T>(
   fn: (workspace: IsolatedWorkspace) => Promise<T>
 ): Promise<T> {
-  const rootDir = mkdtempSync(join(tmpdir(), 'skills-cli-preview-ws-'));
+  const rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'skills-cli-preview-ws-')));
   const homeDir = join(rootDir, 'home');
   const projectDir = join(rootDir, 'project');
   mkdirSync(homeDir, { recursive: true });
