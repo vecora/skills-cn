@@ -1,6 +1,6 @@
 {
   "name": "skills-cn",
-  "version": "1.12.2",
+  "version": "1.12.2-cn.1",
   "description": "The open agent skills ecosystem - 中国大陆 GitHub 加速版（可选 GitHub 反向代理）",
   "type": "module",
   "exports": {
