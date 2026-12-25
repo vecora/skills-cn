@@ -138,11 +138,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lanceCryp/skills-cn.git"
+    "url": "git+https://github.com/vecora/skills-cn.git"
   },
-  "homepage": "https://github.com/lanceCryp/skills-cn#readme",
+  "homepage": "https://github.com/vecora/skills-cn#readme",
   "bugs": {
-    "url": "https://github.com/lanceCryp/skills-cn/issues"
+    "url": "https://github.com/vecora/skills-cn/issues"
   },
   "author": "",
   "license": "MIT",
